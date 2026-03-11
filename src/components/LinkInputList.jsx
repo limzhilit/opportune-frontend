@@ -1,34 +1,51 @@
 export function LinkInputList({ links, onChange, onKeyDown }) {
-    const handleLinkChange = (index, value) => {
+    const handleLinkChange = (index, field, value) => {
         let currentLinks = [...links];
-        currentLinks[index] = value;
+        currentLinks[index] = { ...currentLinks[index], [field]: value };
 
-        // Remove empty strings and enforce uniqueness
-        let uniqueLinks = Array.from(new Set(currentLinks.filter(l => l.trim() !== "")));
+        // Filter out completely empty entries
+        let filteredLinks = currentLinks.filter(l => l.label.trim() !== "" || l.url.trim() !== "");
 
-        // Ensure there's exactly one empty field at the bottom (max 5)
-        if (uniqueLinks.length < 5) {
-            uniqueLinks.push("");
+        // Only enforce uniqueness if we have content
+        // In case of Map backend, uniqueness of labels is technically required, 
+        // but let's just make sure we don't have empty rows at the bottom except one.
+
+        if (filteredLinks.length < 5) {
+            // Check if the last item is empty, if not add an empty one
+            const lastItem = currentLinks[currentLinks.length - 1];
+            if (lastItem && (lastItem.label.trim() !== "" || lastItem.url.trim() !== "")) {
+                currentLinks.push({ label: "", url: "" });
+            }
+        } else if (currentLinks.length > 5) {
+            currentLinks = currentLinks.slice(0, 5);
         }
 
-        // Always have at least one input
-        if (uniqueLinks.length === 0) uniqueLinks.push("");
-
-        onChange(uniqueLinks);
+        onChange(currentLinks);
     };
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3">
             {links.map((link, index) => (
-                <input
-                    key={index}
-                    name={`link-${index}`}
-                    placeholder={index === 0 ? "Portfolio / LinkedIn" : "Additional Link"}
-                    value={link}
-                    onChange={(e) => handleLinkChange(index, e.target.value)}
-                    onKeyDown={onKeyDown}
-                    className="w-full"
-                />
+                <div key={index} className="grid grid-cols-2 gap-4">
+                    <input
+                        name={`link-label-${index}`}
+                        placeholder="Label (e.g. LinkedIn)"
+                        value={link.label}
+                        onChange={(e) => handleLinkChange(index, 'label', e.target.value)}
+                        onKeyDown={onKeyDown}
+                        maxLength={50}
+                        className="col-span-1"
+                    />
+                    <input
+                        name={`link-url-${index}`}
+                        placeholder="URL"
+                        value={link.url}
+                        onChange={(e) => handleLinkChange(index, 'url', e.target.value)}
+                        onKeyDown={onKeyDown}
+                        maxLength={200}
+                        className="col-span-1"
+                    />
+                </div>
             ))}
         </div>
     );

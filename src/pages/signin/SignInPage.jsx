@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Header } from "../../components/Header.jsx";
 import { AUTH_API } from "../../config/api.js";
+import { apiFetch } from "../../utils/apiClient.js";
 
 
 
@@ -12,32 +12,34 @@ export function SignInPage() {
     const [form, setForm] = useState({
         email: "",
         password: "",
-        rememberMe: false
     });
+
+    const [error, setError] = useState("");
+    const [info, setInfo] = useState("");
 
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
         const token = params.get("token");
+        const refreshToken = params.get("refreshToken");
         const activated = params.get("activated");
 
-        if (activated) setInfo("Account activated!");
+        if (!token && !activated) return;
 
-        if (token) {
-            // Auto-login
-            localStorage.setItem("token", token);
+        const handleActivation = async () => {
+            if (activated) setInfo("Account activated!");
 
-            // Fetch user profile info to decide redirect
-            fetch(`${AUTH_API}/me`, {
-                headers: { Authorization: `Bearer ${token}` }
-            })
-                .then(res => {
-                    if (!res.ok) {
-                        throw new Error("Token invalid or user not found");
-                    }
-                    return res.json();
-                })
-                .then(data => {
+            if (token) {
+                localStorage.setItem("token", token);
+                if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
+
+                try {
+                    const res = await apiFetch(`${AUTH_API}/me`);
+
+                    if (!res.ok) throw new Error("Token invalid");
+
+                    const data = await res.json();
                     const lastRole = data.lastActiveRole || "CANDIDATE";
+
                     if (data.hasCandidateProfile && data.hasEmployerProfile) {
                         navigate(lastRole === "EMPLOYER" ? "/employer-dashboard" : "/jobseeker-profile");
                     } else if (data.hasCandidateProfile) {
@@ -47,23 +49,24 @@ export function SignInPage() {
                     } else {
                         navigate("/onboarding");
                     }
-                })
-                .catch(() => {
-                    // token invalid or expired → show sign-in
-                    setError("Activation token invalid or expired. Please sign in manually.");
-                });
-        }
-    }, []);
+                } catch {
+                    if (!activated) {
+                        setError("Activation token invalid or expired. Please sign in manually.");
+                    }
+                }
+            }
+        };
 
-    const [error, setError] = useState("");
-    const [info, setInfo] = useState("");
+        handleActivation();
+    }, [navigate]);
 
     const handleChange = (e) => {
-        const { id, value, type, checked } = e.target;
-        setForm({
-            ...form,
-            [id]: type === "checkbox" ? checked : value
-        });
+        const { id, value } = e.target;
+
+        setForm(prevForm => ({
+            ...prevForm,
+            [id]: value
+        }));
     };
 
     const handleSubmit = async (e) => {
@@ -72,7 +75,7 @@ export function SignInPage() {
         setInfo("");
 
         try {
-            const response = await fetch(`${AUTH_API}/sign-in`, {
+            const response = await apiFetch(`${AUTH_API}/sign-in`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json"
@@ -91,6 +94,7 @@ export function SignInPage() {
 
             if (data.token) {
                 localStorage.setItem("token", data.token);
+                if (data.refreshToken) localStorage.setItem("refreshToken", data.refreshToken);
                 localStorage.setItem("lastActiveRole", data.lastActiveRole || "CANDIDATE");
 
                 const navigateTo = data.hasEmployerProfile && data.lastActiveRole === "EMPLOYER"
@@ -115,7 +119,6 @@ export function SignInPage() {
         <>
             <title>Opportune</title>
             <div className="min-h-screen flex flex-col">
-                <Header />
 
                 <main className="flex-1 flex items-center justify-center">
                     <div className="w-full max-w-md px-4 text-center">
@@ -143,19 +146,8 @@ export function SignInPage() {
                                 required
                             />
 
+                            <div className="flex justify-end">
 
-                            <div className="flex items-center justify-between">
-                                <div className="flex items-center space-x-4 gap-1 text-left">
-                                    <input
-                                        id="rememberMe"
-                                        type="checkbox"
-                                        checked={form.rememberMe}
-                                        onChange={handleChange}
-                                    />
-                                    <label htmlFor="rememberMe" className="text-sm select-none">
-                                        Remember me
-                                    </label>
-                                </div>
                                 <Link to="/forgot-password" title="Forgot password"
                                     className="text-sm border-b border-white hover:border-black transition-colors">
                                     Forgot Password

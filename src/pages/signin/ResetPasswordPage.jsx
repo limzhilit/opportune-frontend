@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { Header } from "../../components/Header.jsx";
 import { AUTH_API } from "../../config/api.js";
+import { apiFetch } from "../../utils/apiClient.js";
 
 export function ResetPasswordPage() {
     const [searchParams] = useSearchParams();
@@ -33,7 +34,7 @@ export function ResetPasswordPage() {
         setLoading(true);
 
         try {
-            const response = await fetch(`${AUTH_API}/reset-password`, {
+            const response = await apiFetch(`${AUTH_API}/reset-password`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -70,7 +71,7 @@ export function ResetPasswordPage() {
         <>
             <title>Opportune</title>
             <div className="min-h-screen flex flex-col">
-                <Header />
+
                 <main className="flex-1 flex items-center justify-center">
                     <div className="w-full max-w-md px-4 text-center">
 

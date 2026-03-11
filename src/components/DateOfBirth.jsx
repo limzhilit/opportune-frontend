@@ -1,5 +1,6 @@
 import Select from "react-select";
 import { days, months, years } from "../models/dateOptions";
+import { focusNextElement } from "../utils/handleEnterKey.jsx";
 
 /**
  * DateOfBirth Component
@@ -24,7 +25,7 @@ export default function DateOfBirth({ dateOfBirth, setDateOfBirth, onKeyDown }) 
     const monthOptions = months.map((m, i) => ({ value: i + 1, label: m }));
     const yearOptions = years.map(y => ({ value: y, label: y.toString() }));
 
-    const handleChange = (field, selected) => {
+    const handleChange = (field, selected, action) => {
         const value = selected ? selected.value : "";
         const updated = {
             ...dateOfBirth,
@@ -41,6 +42,13 @@ export default function DateOfBirth({ dateOfBirth, setDateOfBirth, onKeyDown }) 
         }
 
         setDateOfBirth(updated);
+
+        if (action?.action === 'select-option') {
+            setTimeout(() => {
+                const active = document.activeElement;
+                if (active) focusNextElement(active);
+            }, 50);
+        }
     };
 
     return (
@@ -48,36 +56,39 @@ export default function DateOfBirth({ dateOfBirth, setDateOfBirth, onKeyDown }) 
             <div className="col-span-3">
                 <Select
                     value={filteredDays.find(d => d.value === dateOfBirth.day) || null}
-                    onChange={(selected) => handleChange("day", selected)}
+                    onChange={(selected, action) => handleChange("day", selected, action)}
                     onKeyDown={onKeyDown}
                     options={filteredDays}
                     placeholder="Day"
                     classNamePrefix="react-select"
                     isSearchable={true}
+                    openMenuOnFocus={true}
                 />
             </div>
 
             <div className="col-span-4">
                 <Select
                     value={monthOptions.find(m => m.value === dateOfBirth.month) || null}
-                    onChange={(selected) => handleChange("month", selected)}
+                    onChange={(selected, action) => handleChange("month", selected, action)}
                     onKeyDown={onKeyDown}
                     options={monthOptions}
                     placeholder="Month"
                     classNamePrefix="react-select"
                     isSearchable={true}
+                    openMenuOnFocus={true}
                 />
             </div>
 
             <div className="col-span-3">
                 <Select
                     value={yearOptions.find(y => y.value === dateOfBirth.year) || null}
-                    onChange={(selected) => handleChange("year", selected)}
+                    onChange={(selected, action) => handleChange("year", selected, action)}
                     onKeyDown={onKeyDown}
                     options={yearOptions}
                     placeholder="Year"
                     classNamePrefix="react-select"
                     isSearchable={true}
+                    openMenuOnFocus={true}
                 />
             </div>
         </div>

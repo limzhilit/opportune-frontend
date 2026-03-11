@@ -1,14 +1,18 @@
+import React, { useState } from 'react';
 import AsyncSelect from 'react-select/async';
+import { focusNextElement } from '../utils/handleEnterKey.jsx';
 
 const LocationSelector = ({ value, onChange, onKeyDown, placeholder = "Location" }) => {
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Fetch suggestions from Photon API
   const loadOptions = async (inputValue) => {
-    if (!inputValue) return [];
+    const query = inputValue || searchQuery || value;
+    if (!query) return [];
 
     try {
       const response = await fetch(
-        `https://photon.komoot.io/api/?q=${encodeURIComponent(inputValue)}&limit=5`
+        `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=5`
       );
       const data = await response.json();
 
@@ -33,23 +37,49 @@ const LocationSelector = ({ value, onChange, onKeyDown, placeholder = "Location"
     }
   };
 
+  const handleFocus = (e) => {
+    if (value) {
+      setSearchQuery(value);
+      const input = e.target;
+      setTimeout(() => {
+        if (input && input.setSelectionRange) {
+          input.setSelectionRange(value.length, value.length);
+        }
+      }, 0);
+    }
+  };
+
   return (
     <AsyncSelect
       cacheOptions
       loadOptions={loadOptions}
       defaultOptions={[]}
       value={value ? { label: value, value: value } : null}
-      onChange={(selected) => {
+      inputValue={searchQuery}
+      onInputChange={(val, { action }) => {
+        if (action === "input-change") setSearchQuery(val);
+        else if (action === "menu-close" || action === "input-blur") setSearchQuery("");
+      }}
+      onFocus={handleFocus}
+      onChange={(selected, action) => {
         if (selected) {
           onChange(selected.value, selected.country);
         } else {
           onChange("", "");
+        }
+
+        if (action.action === 'select-option') {
+          setTimeout(() => {
+            const active = document.activeElement;
+            if (active) focusNextElement(active);
+          }, 50);
         }
       }}
       onKeyDown={onKeyDown}
       placeholder={placeholder}
       classNamePrefix="react-select"
       className="w-full"
+      openMenuOnFocus={true}
       noOptionsMessage={({ inputValue }) =>
         !inputValue ? "Type to search..." : "No locations found"
       }

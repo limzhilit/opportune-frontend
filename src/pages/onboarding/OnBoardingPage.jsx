@@ -7,11 +7,10 @@ export function OnBoardingPage() {
         <>
             <title>Opportune</title>
             <div className="min-h-screen flex flex-col">
-                <Header />
 
                 <main className="flex-1 flex items-center justify-center">
                     <div className="w-full max-w-md px-4 text-center">
-                        <h1>You are</h1>
+                        <h1 className="pb-8">You are</h1>
                         {/* Form */}
                         <form className="space-y-4">
                             {/* Sign In Button */}

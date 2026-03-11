@@ -3,8 +3,6 @@ export const emptyProject = () => ({
     name: "",
     location: "",
     description: "",
-    yearStart: "",
-    yearEnd: "",
     skills: [""],          // max 5 skills (backend constraint)
     managedHeadCount: 0,   // @PositiveOrZero
     projectValue: 0        // @PositiveOrZero
@@ -15,6 +13,8 @@ export const emptyProject = () => ({
 export const emptyPosition = () => ({
     title: "",
     description: "",
+    yearStart: "",
+    yearEnd: "",
     projects: [emptyProject()]
 });
 

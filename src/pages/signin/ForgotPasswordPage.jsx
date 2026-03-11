@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "../../components/Header.jsx";
 import { AUTH_API } from "../../config/api.js";
+import { apiFetch } from "../../utils/apiClient.js";
 
 export function ForgotPasswordPage() {
     const [email, setEmail] = useState("");
@@ -16,7 +17,7 @@ export function ForgotPasswordPage() {
         setLoading(true);
 
         try {
-            const response = await fetch(`${AUTH_API}/forgot-password`, {
+            const response = await apiFetch(`${AUTH_API}/forgot-password`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ email })
@@ -40,7 +41,7 @@ export function ForgotPasswordPage() {
         <>
             <title>Opportune</title>
             <div className="min-h-screen flex flex-col">
-                <Header />
+
                 <main className="flex-1 flex items-center justify-center">
                     <div className="w-full max-w-md px-4 text-center">
 

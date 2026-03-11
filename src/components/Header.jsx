@@ -32,8 +32,11 @@ export function Header() {
                         onMouseEnter={() => setShowLogout(true)}
                         onMouseLeave={() => setShowLogout(false)}
                     >
-                        {/* User Icon - Triggers hover */}
-                        <div className="w-10 h-10 border border-black flex items-center justify-center cursor-default hover:bg-gray-50 transition-colors">
+                        {/* User Icon - Triggers hover and links to profile */}
+                        <Link 
+                            to="/jobseeker-profile"
+                            className="w-10 h-10 border border-black flex items-center justify-center cursor-pointer hover:bg-gray-50 transition-colors"
+                        >
                             <svg 
                                 width="24" 
                                 height="24" 
@@ -47,13 +50,20 @@ export function Header() {
                                 <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
                                 <circle cx="12" cy="7" r="4" />
                             </svg>
-                        </div>
+                        </Link>
                         
                         {showLogout && (
-                            <div className="absolute top-10 right-0 pt-2">
+                            <div className="absolute top-10 right-0 pt-2 flex flex-col">
+                                <Link 
+                                    to="/jobseeker-profile"
+                                    onClick={() => setShowLogout(false)}
+                                    className="bg-white border border-black border-b-0 px-6 py-2 hover:bg-black hover:text-white transition-colors whitespace-nowrap min-w-[140px] text-center"
+                                >
+                                    Profile
+                                </Link>
                                 <button 
                                     onClick={handleLogout}
-                                    className="bg-white border border-black px-6 py-2 hover:bg-black hover:text-white transition-colors whitespace-nowrap min-w-[120px]"
+                                    className="bg-white border border-black px-6 py-2 hover:bg-black hover:text-white transition-colors whitespace-nowrap min-w-[140px]"
                                 >
                                     Logout
                                 </button>

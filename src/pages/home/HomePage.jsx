@@ -1,5 +1,4 @@
-import {Header} from "../../components/Header.jsx";
-import {Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export function HomePage() {
 
@@ -7,11 +6,10 @@ export function HomePage() {
         <>
             <title>Opportune</title>
             <div className="min-h-screen flex flex-col">
-                <Header/>
 
                 <main className="flex-1 flex items-center justify-center">
                     <div className="w-full max-w-3xl px-4 text-center">
-                        <h1>Stop searching. Start working.</h1>
+                        <h1 className="pb-8">Stop searching. Start working.</h1>
                         <Link to="/sign-in">
                             <button>
                                 <a>Sign In</a>
